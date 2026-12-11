@@ -1,0 +1,21 @@
+.env
+*.local
+/api/bin/
+/web/node_modules/
+/web/.next/
+/web/test-results/
+/web/playwright-report/
+/web/blob-report/
+/web/playwright/.cache/
+.DS_Store
+.cache/
+/web/tsconfig.tsbuildinfo
+
+# Private planning notes and local artifacts (not part of the published project)
+/CRM-DESIGN.md
+/PHASE1-PLAN.md
+/idea.md
+/pink-dashboard-local.html
+
+# Optional commercial font: each user supplies their own licensed copy.
+/web/public/fonts/

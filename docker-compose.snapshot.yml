@@ -1,0 +1,10 @@
+services:
+  api:
+    environment:
+      CRM_SNAPSHOT_DIR: /snapshot
+      CRM_SNAPSHOT_DATE: "${SNAPSHOT_DATE:?Set the export date, e.g. 2026-09-28}"
+      CRM_SECURE_COOKIE: "false"
+      WOO_AUTH: ""
+      CRM_EVENT_TOKEN: ""
+    volumes:
+      - ${SNAPSHOT_DIR:?Set the export folder}:/snapshot:ro
