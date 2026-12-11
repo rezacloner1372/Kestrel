@@ -1,0 +1,68 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: crm
+      POSTGRES_DB: crm
+      POSTGRES_PASSWORD: ${CRM_DB_PASSWORD:?Set a URL-safe CRM_DB_PASSWORD}
+    volumes:
+      - crm_database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U crm -d crm"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    build: ./api
+    restart: unless-stopped
+    environment:
+      CRM_ADDR: 0.0.0.0:8080
+      DATABASE_URL: postgres://crm:${CRM_DB_PASSWORD}@postgres:5432/crm?sslmode=disable
+      CRM_ADMIN_USER: ${CRM_ADMIN_USER:-}
+      CRM_ADMIN_PASSWORD: ${CRM_ADMIN_PASSWORD:-}
+      CRM_SECURE_COOKIE: ${CRM_SECURE_COOKIE:-true}
+      WOO_BASE_URL: ${WOO_BASE_URL:-}
+      CRM_EVENT_TOKEN: ${CRM_EVENT_TOKEN:-}
+      WOO_AUTH: ${WOO_AUTH:-}
+      MELLI_PAYAMAK_AUTH: ${MELLI_PAYAMAK_AUTH:-}
+      MELLI_PAYAMAK_SENDER: ${MELLI_PAYAMAK_SENDER:-}
+      BALE_BOT_TOKEN: ${BALE_BOT_TOKEN:-}
+      BALE_BOT_USERNAME: ${BALE_BOT_USERNAME:-}
+      EITAA_TOKEN: ${EITAA_TOKEN:-}
+      EITAA_BOT_USERNAME: ${EITAA_BOT_USERNAME:-}
+      CRM_ADMIN_PHONE: ${CRM_ADMIN_PHONE:-}
+      CRM_ADMIN_BALE_CHAT: ${CRM_ADMIN_BALE_CHAT:-}
+      CRM_ADMIN_EITA_CHAT: ${CRM_ADMIN_EITA_CHAT:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL","wget -qO- http://127.0.0.1:8080/healthz >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+  web:
+    build: ./web
+    restart: unless-stopped
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      CRM_SITE_ADDRESS: ${CRM_SITE_ADDRESS:-:80}
+    ports:
+      - "${CRM_HTTP_BIND:-127.0.0.1:8088}:80"
+      - "${CRM_HTTPS_BIND:-127.0.0.1:8443}:443"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_started
+volumes:
+  crm_database:
+  caddy_data:
+  caddy_config:
